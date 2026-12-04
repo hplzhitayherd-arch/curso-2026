@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación 3D Local - ESP32 Motor-01</title>
+    <link rel="stylesheet" href="motor-3d.css">
+</head>
+<body>
+
+    <div class="hud-top">
+        <div class="hud-title">
+            <h1>GEMELO DIGITAL 3D LOCAL // MOTOR-01</h1>
+            <p>Motor 3D nativo sin conexión externa (compatible con red Fortinet)</p>
+        </div>
+        <a href="../index.html" class="btn-back">← Volver al Panel Principal</a>
+    </div>
+
+    <div class="hud-controls">
+        <div class="control-group">
+            <div class="control-header">
+                <span>Temperatura Núcleo</span>
+                <strong id="val-temp">68.4 °C</strong>
+            </div>
+            <input type="range" id="slider-temp" min="25" max="100" step="0.1" value="68.4">
+        </div>
+
+        <div class="control-group">
+            <div class="control-header">
+                <span>Vibración (Eje RMS)</span>
+                <strong id="val-vib">2.85 mm/s</strong>
+            </div>
+            <input type="range" id="slider-vib" min="0" max="6" step="0.05" value="2.85">
+        </div>
+
+        <div class="control-group">
+            <div class="control-header">
+                <span>Humedad Ambiental</span>
+                <strong id="val-hum">42.1 %</strong>
+            </div>
+            <input type="range" id="slider-hum" min="10" max="95" step="0.5" value="42.1">
+        </div>
+
+        <div class="hint">Arrastra con el ratón para rotar la cámara 3D. Funciona totalmente offline.</div>
+    </div>
+
+    <canvas id="canvas-container"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas-container');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        // Estado de telemetría
+        let temp = 68.4;
+        let vib = 2.85;
+        let hum = 42.1;
+
+        // Ángulos de cámara y arrastre
+        let camYaw = 0.65;
+        let camPitch = 0.38;
+        let camDist = 6.2;
+        let rotorAngle = 0;
+
+        let isDragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            camYaw += dx * 0.008;
+            camPitch = Math.max(-1.1, Math.min(1.2, camPitch + dy * 0.008));
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            camDist = Math.max(3.2, Math.min(12, camDist + e.deltaY * 0.004));
+        }, { passive: false });
+
+        // Controles deslizantes
+        const sliderTemp = document.getElementById('slider-temp');
+        const sliderVib = document.getElementById('slider-vib');
+        const sliderHum = document.getElementById('slider-hum');
+
+        sliderTemp.addEventListener('input', (e) => {
+            temp = parseFloat(e.target.value);
+            document.getElementById('val-temp').textContent = `${temp.toFixed(1)} °C`;
+        });
+
+        sliderVib.addEventListener('input', (e) => {
+            vib = parseFloat(e.target.value);
+            document.getElementById('val-vib').textContent = `${vib.toFixed(2)} mm/s`;
+        });
+
+        sliderHum.addEventListener('input', (e) => {
+            hum = parseFloat(e.target.value);
+            document.getElementById('val-hum').textContent = `${hum.toFixed(1)} %`;
+        });
+
+        // Proyección 3D -> 2D con rotación de cámara
+        function project(x, y, z) {
+            // Rotación Y (yaw)
+            const cosY = Math.cos(camYaw);
+            const sinY = Math.sin(camYaw);
+            const x1 = x * cosY - z * sinY;
+            const z1 = x * sinY + z * cosY;
+
+            // Rotación X (pitch)
+            const cosP = Math.cos(camPitch);
+            const sinP = Math.sin(camPitch);
+            const y2 = y * cosP - z1 * sinP;
+            const z2 = y * sinP + z1 * cosP + camDist;
+
+            const fov = Math.min(width, height) * 0.78;
+            const scale = fov / Math.max(0.4, z2);
+            return {
+                x: width / 2 + x1 * scale,
+                y: height / 2 - y2 * scale,
+                scale
+            };
+        }
+
+        function drawLine3D(p1, p2, color, lineWidth = 1.5) {
+            const a = project(p1.x, p1.y, p1.z);
+            const b = project(p2.x, p2.y, p2.z);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+        }
+
+        function drawCircleX(cx, cy, cz, radius, segments, color, lineWidth = 1.5) {
+            const pts = [];
+            for (let i = 0; i < segments; i++) {
+                const theta = (i / segments) * Math.PI * 2;
+                pts.push({
+                    x: cx,
+                    y: cy + Math.cos(theta) * radius,
+                    z: cz + Math.sin(theta) * radius
+                });
+            }
+            for (let i = 0; i < segments; i++) {
+                drawLine3D(pts[i], pts[(i + 1) % segments], color, lineWidth);
+            }
+        }
+
+        function drawBox3D(cx, cy, cz, sx, sy, sz, color, lineWidth = 1.5) {
+            const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+            const v = [
+                { x: cx - hx, y: cy - hy, z: cz - hz },
+                { x: cx + hx, y: cy - hy, z: cz - hz },
+                { x: cx + hx, y: cy + hy, z: cz - hz },
+                { x: cx - hx, y: cy + hy, z: cz - hz },
+                { x: cx - hx, y: cy - hy, z: cz + hz },
+                { x: cx + hx, y: cy - hy, z: cz + hz },
+                { x: cx + hx, y: cy + hy, z: cz + hz },
+                { x: cx - hx, y: cy + hy, z: cz + hz }
+            ];
+            const edges = [
+                [0,1],[1,2],[2,3],[3,0],
+                [4,5],[5,6],[6,7],[7,4],
+                [0,4],[1,5],[2,6],[3,7]
+            ];
+            for (const [i, j] of edges) {
+                drawLine3D(v[i], v[j], color, lineWidth);
+            }
+        }
+
+        function render() {
+            requestAnimationFrame(render);
+
+            // Fondo y atenuación sutil según humedad
+            const fogAlpha = Math.min(0.45, 0.15 + (hum / 100) * 0.25);
+            ctx.fillStyle = `rgba(13, 15, 18, ${1 - fogAlpha * 0.35})`;
+            ctx.fillRect(0, 0, width, height);
+
+            // Rejilla de piso
+            for (let i = -5; i <= 5; i++) {
+                drawLine3D({ x: i * 0.6, y: -1.35, z: -3 }, { x: i * 0.6, y: -1.35, z: 3 }, '#1c212b', 1);
+                drawLine3D({ x: -3, y: -1.35, z: i * 0.6 }, { x: 3, y: -1.35, z: i * 0.6 }, '#1c212b', 1);
+            }
+
+            // Vibración física del motor
+            const amp = vib * 0.015;
+            const vx = (Math.random() - 0.5) * amp;
+            const vy = (Math.random() - 0.5) * amp;
+            const vz = (Math.random() - 0.5) * amp;
+
+            // Color térmico según temperatura
+            const heatRatio = Math.max(0, Math.min(1, (temp - 25) / 75));
+            const tempColor = heatRatio > 0.65 ? '#ef4444' : (heatRatio > 0.35 ? '#f59e0b' : '#38bdf8');
+
+            // Base del motor
+            drawBox3D(vx, -1.1 + vy, vz, 2.4, 0.25, 1.8, '#64748b', 1.6);
+
+            // Cuerpo cilíndrico (estator) y aletas térmicas
+            const bodyRadius = 0.95;
+            const segs = 24;
+            for (let x = -1.1; x <= 1.101; x += 0.275) {
+                const isFin = Math.abs((x * 4) % 1) < 0.05;
+                const r = isFin ? 1.08 : bodyRadius;
+                const col = isFin ? tempColor : '#475569';
+                drawCircleX(x + vx, vy, vz, r, segs, col, isFin ? 1.6 : 1.2);
+            }
+
+            // Generatrices longitudinales del cilindro
+            for (let i = 0; i < segs; i += 3) {
+                const theta = (i / segs) * Math.PI * 2;
+                const py = Math.cos(theta) * bodyRadius;
+                const pz = Math.sin(theta) * bodyRadius;
+                drawLine3D(
+                    { x: -1.1 + vx, y: py + vy, z: pz + vz },
+                    { x: 1.1 + vx, y: py + vy, z: pz + vz },
+                    '#334155',
+                    1
+                );
+            }
+
+            // Eje rotatorio + marca de giro (color morado de vibración)
+            rotorAngle += 0.16;
+            drawCircleX(1.75 + vx, vy, vz, 0.24, 16, '#e2e8f0', 1.5);
+            drawLine3D({ x: 1.1 + vx, y: vy, z: vz }, { x: 2.0 + vx, y: vy, z: vz }, '#cbd5e1', 2);
+
+            const tipY = Math.cos(rotorAngle) * 0.42;
+            const tipZ = Math.sin(rotorAngle) * 0.42;
+            drawLine3D(
+                { x: 1.75 + vx, y: vy, z: vz },
+                { x: 1.75 + vx, y: tipY + vy, z: tipZ + vz },
+                '#a855f7',
+                2.5
+            );
+
+            // Módulo ESP32 encima del motor
+            drawBox3D(vx, 1.18 + vy, vz, 0.75, 0.14, 0.5, '#10b981', 1.6);
+            drawBox3D(0.1 + vx, 1.28 + vy, vz, 0.28, 0.08, 0.28, '#cbd5e1', 1.2);
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+:root {
+    --bg-main: #0d0f12;
+    --bg-panel: rgba(22, 25, 31, 0.88);
+    --border-color: #262b34;
+    --text-primary: #f1f5f9;
+    --text-secondary: #8b949e;
+    --bar-temp: #ef4444; /* Rojo */
+    --bar-hum: #ec4899;  /* Rosa */
+    --bar-vib: #a855f7;  /* Morado */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+}
+
+#canvas-container {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+}
+
+/* Panel superior flotante */
+.hud-top {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.hud-title {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 1.25rem;
+    border-radius: 10px;
+    backdrop-filter: blur(8px);
+}
+
+.hud-title h1 {
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+}
+
+.hud-title p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.btn-back {
+    pointer-events: auto;
+    text-decoration: none;
+    color: var(--text-primary);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-back:hover {
+    border-color: var(--bar-vib);
+    background: rgba(168, 85, 247, 0.14);
+}
+
+/* Panel de control inferior */
+.hud-controls {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 1.25rem;
+    border-radius: 10px;
+    width: 300px;
+    max-width: calc(100vw - 3rem);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+}
+
+.control-header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+}
+
+.control-header strong {
+    color: var(--text-primary);
+}
+
+input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    accent-color: var(--bar-vib);
+}
+
+.hint {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.6rem;
+}
