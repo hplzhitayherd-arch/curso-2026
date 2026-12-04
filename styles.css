@@ -7,7 +7,11 @@
     --text-secondary: #8b949e;
     --accent-normal: #10b981;
     --accent-warning: #f59e0b;
-    --accent-bar: #3b82f6;
+
+    /* Colores personalizados de las barras */
+    --bar-temp: #ef4444; /* Rojo */
+    --bar-hum: #ec4899;  /* Rosa */
+    --bar-vib: #a855f7;  /* Morado */
 }
 
 * {
@@ -33,10 +37,43 @@ body {
 .header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     padding-bottom: 1.5rem;
     margin-bottom: 2rem;
     border-bottom: 1px solid var(--border-color);
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+/* Fecha, día y hora a la izquierda */
+.datetime-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+}
+
+.date-text {
+    color: var(--text-secondary);
+}
+
+.separator {
+    color: var(--border-color);
+}
+
+.time-text {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 .title-group h1 {
@@ -127,7 +164,7 @@ body {
     color: var(--text-secondary);
 }
 
-/* Barras de progreso */
+/* Barras de progreso con colores personalizados */
 .progress-bar {
     width: 100%;
     height: 6px;
@@ -139,12 +176,19 @@ body {
 
 .progress-fill {
     height: 100%;
-    background-color: var(--accent-bar);
     border-radius: 3px;
 }
 
-.progress-fill.warning-fill {
-    background-color: var(--accent-warning);
+.bar-temp {
+    background-color: var(--bar-temp);
+}
+
+.bar-hum {
+    background-color: var(--bar-hum);
+}
+
+.bar-vib {
+    background-color: var(--bar-vib);
 }
 
 .metric-foot {
@@ -197,4 +241,12 @@ tbody tr:last-child td {
 
 .text-warning {
     color: var(--accent-warning);
+}
+
+@media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
 }
