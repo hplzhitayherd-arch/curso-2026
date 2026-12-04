@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor ESP32 - Telemetría de Motor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="dashboard">
+        <header class="header">
+            <div class="title-group">
+                <h1>ESP32 // MOTOR-01</h1>
+                <p>Telemetría de sensores en tiempo real (Simulación)</p>
+            </div>
+            <div class="status-badge">
+                <span class="dot"></span>
+                Conectado
+            </div>
+        </header>
+
+        <main class="metrics-grid">
+            <!-- Tarjeta de Temperatura -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="metric-label">Temperatura</span>
+                    <span class="metric-tag normal">Óptimo</span>
+                </div>
+                <div class="metric-value">68.4 <span class="unit">°C</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 68%;"></div>
+                </div>
+                <p class="metric-foot">Umbral máximo: 95.0 °C</p>
+            </article>
+
+            <!-- Tarjeta de Humedad -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="metric-label">Humedad Relativa</span>
+                    <span class="metric-tag normal">Estable</span>
+                </div>
+                <div class="metric-value">42.1 <span class="unit">%</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 42%;"></div>
+                </div>
+                <p class="metric-foot">Rango ideal: 30% - 60%</p>
+            </article>
+
+            <!-- Tarjeta de Vibraciones -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="metric-label">Vibración (Eje RMS)</span>
+                    <span class="metric-tag warning">Moderada</span>
+                </div>
+                <div class="metric-value">2.85 <span class="unit">mm/s</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill warning-fill" style="width: 72%;"></div>
+                </div>
+                <p class="metric-foot">Límite crítico: 4.50 mm/s</p>
+            </article>
+        </main>
+
+        <!-- Tabla de lecturas simuladas -->
+        <section class="logs-section">
+            <h2>Últimas lecturas registradas</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Marca de Tiempo</th>
+                            <th>Temperatura</th>
+                            <th>Humedad</th>
+                            <th>Vibración</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>11:28:45</td>
+                            <td>68.4 °C</td>
+                            <td>42.1 %</td>
+                            <td>2.85 mm/s</td>
+                            <td><span class="text-warning">Atención</span></td>
+                        </tr>
+                        <tr>
+                            <td>11:28:30</td>
+                            <td>67.9 °C</td>
+                            <td>42.3 %</td>
+                            <td>2.10 mm/s</td>
+                            <td><span class="text-normal">Normal</span></td>
+                        </tr>
+                        <tr>
+                            <td>11:28:15</td>
+                            <td>67.5 °C</td>
+                            <td>42.5 %</td>
+                            <td>1.95 mm/s</td>
+                            <td><span class="text-normal">Normal</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>
